@@ -6,6 +6,7 @@ export function summarize(rows){return rows.filter(x=>x.status==='recorded').red
 export const roles={admin:'Admin',principal:'Principal',teacher:'Teacher',student:'Student'};
 export const normalizeLogin = s => String(s).trim().toLowerCase();
 export const validUsername = s => /^[a-z][a-z0-9._-]{2,31}$/.test(normalizeLogin(s));
+export const loginEmail = (value,domain) => {const login=normalizeLogin(value);if(validUsername(login))return `${login}@${loginDomain(domain)}`;return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)?login:null;};
 export const canManageFinance = role => role==='admin'||role==='principal';
 export const canManageUsers = role => role==='admin';
 export const loginDomain = value => {const domain=String(value||'paydesk.example').trim().toLowerCase();return /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/.test(domain)?domain:'paydesk.example';};

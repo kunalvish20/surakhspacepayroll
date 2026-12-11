@@ -1,5 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
-import {normalizeLogin,loginDomain,validUsername,canAdd,canManageFinance,summarize} from './finance.js';
+import {normalizeLogin,loginDomain,loginEmail,validUsername,canAdd,canManageFinance,summarize} from './finance.js';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const demo=import.meta.env.DEV && (import.meta.env.VITE_DEMO_MODE==='true'||(!url&&!key&&import.meta.env.VITE_DEMO_MODE!=='false'));
 const client=!demo&&url&&key?createClient(url,key):null;
@@ -16,7 +16,7 @@ const saveDemoUsers=users=>localStorage.setItem('surakshape-demo-users',JSON.str
 const session=()=>demoUsers().find(p=>p.id===sessionStorage.getItem('paydesk-session')&&p.active)||null;
 const unwrap=({data,error})=>{if(error)throw Error(error.message);return data;};
 const rpc=async(n,p={})=>unwrap(await need().rpc(n,p));
-export async function login(username,password){const u=normalizeLogin(username);if(!validUsername(u))throw Error('Invalid username or password.');if(demo){const account=demoUsers().find(x=>x.username===u&&x.password===password&&x.active);if(!account)throw Error('Invalid username or password.');sessionStorage.setItem('paydesk-session',account.id);return session();}unwrap(await need().auth.signInWithPassword({email:`${u}@${domain}`,password}));return current();}
+export async function login(username,password){const u=normalizeLogin(username);if(demo){if(!validUsername(u))throw Error('Invalid username or password.');const account=demoUsers().find(x=>x.username===u&&x.password===password&&x.active);if(!account)throw Error('Invalid username or password.');sessionStorage.setItem('paydesk-session',account.id);return session();}const email=loginEmail(u,domain);if(!email)throw Error('Invalid username or password.');unwrap(await need().auth.signInWithPassword({email,password}));return current();}
 export async function current(){if(demo)return session();if(!client)return null;const {data,error}=await client.auth.getSession();if(error)throw Error(error.message);if(!data.session)return null;const profile=unwrap(await client.from('profiles').select('id,role,display_name,branch_id,active').eq('id',data.session.user.id).single());if(!profile.active)throw Error('This account is inactive. Contact an administrator.');return profile;}
 export async function logout(){if(demo)sessionStorage.removeItem('paydesk-session');else unwrap(await need().auth.signOut());}
 export async function load(){if(demo){const p=session();if(!p)throw Error('Please sign in.');const d=read();return {branches:d.branches.filter(b=>canManageFinance(p.role)||b.id===p.branch_id).map(b=>p.role==='student'?{id:b.id,name:b.name,active:b.active}:b),students:p.role==='student'?[]:demoUsers().filter(x=>x.role==='student'&&x.active&&(canManageFinance(p.role)||x.branch_id===p.branch_id)),audit:canManageFinance(p.role)?d.audit:[]};}const [branches,students,audit]=await Promise.all([rpc('dashboard_branches'),rpc('dashboard_students'),rpc('dashboard_audit')]);return {branches,students,audit};}

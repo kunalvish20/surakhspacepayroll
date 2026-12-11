@@ -30,7 +30,7 @@ Use Node.js 22 and run `npm install` then `npm run dev`. Without Supabase creden
 5. Remove the service role key and bootstrap passwords from `.env.local` after provisioning. Never put the service key in a `VITE_` variable or browser deployment settings. Disable public sign-ups in Supabase Auth. Browser deployment needs only the four `VITE_` values from step 2.
 6. Run `npm test` and `npm run build`. Verify all four roles in a disposable Supabase project before production use.
 
-Admin creates more accounts from **Users**. Usernames have 3–32 characters, start with a letter, and allow lowercase letters, numbers, dots, underscores, and hyphens. Passwords are managed by Supabase Auth. Changing or resetting a password is available in the Admin user editor; there is no email reset flow for the internal aliases.
+Admin creates more accounts from **Users**. Accounts using the internal alias can sign in with a username or their full alias email. Accounts provisioned with another email sign in with that full email. Usernames have 3–32 characters, start with a letter, and allow lowercase letters, numbers, dots, underscores, and hyphens. Passwords are managed by Supabase Auth. Changing or resetting a password is available in the Admin user editor; there is no email reset flow for the internal aliases.
 
 ## Accounting
 
