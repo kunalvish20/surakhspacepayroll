@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, RefreshCw } from 'lucide-react';
 import * as api from '../data.js';
 import { roles, validUsername } from '../finance.js';
-import { Button, IconButton, Modal, Skeleton, ErrorMessage, Empty } from './UI.jsx';
+import { Button, Card, IconButton, Modal, Skeleton, Status, ErrorMessage, Empty } from './UI.jsx';
+import { Table, Cell } from './Tables.jsx';
 
 const blank = { username: '', display_name: '', role: 'student', branch_id: '', active: true, password: '' };
 
@@ -50,11 +51,12 @@ export default function UsersPage({ currentUser, branches }) {
         finally { B(false); }
     };
     const filtered = users.filter(u => `${u.username} ${u.display_name} ${u.role}`.toLowerCase().includes(search.toLowerCase()));
-    return <section className="panel users-panel"><div className="panel-head"><div><h2>Team access</h2><p className="muted">{users.length} users · Admin manages accounts and all finances; Principal manages finances; Teacher enters records; Student views assigned payments.</p></div><div className="actions"><Button icon={RefreshCw} onClick={refresh} disabled={loading}>Refresh</Button><Button variant="primary" icon={Plus} onClick={() => M({ type: 'form' })}>Create user</Button></div></div>
-        {notice && <p className="user-notice" role="status">{notice}</p>}{error && <ErrorMessage message={error} onRetry={refresh}/>}
-        <div className="user-search"><label>Find user<input value={search} onChange={e => S(e.target.value)} placeholder="Search name, username or role"/></label></div>
-        {loading ? <Skeleton/> : filtered.length ? <div className="table-wrap"><table aria-label="Users"><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map(u => <tr key={u.id}><td data-label="Username">{u.username}</td><td data-label="Name">{u.display_name}</td><td data-label="Role">{roles[u.role] || u.role}</td><td data-label="Branch">{branches.find(b => b.id === u.branch_id)?.name || 'All branches'}</td><td data-label="Status">{u.active ? 'Active' : 'Inactive'}</td><td data-label="Actions"><div className="actions"><IconButton icon={Pencil} label={'Edit ' + u.username} onClick={() => M({ type: 'form', account: u })}/>{u.id !== currentUser.id && <IconButton icon={Trash2} label={'Delete ' + u.username} onClick={() => M({ type: 'delete', account: u })}/>}</div></td></tr>)}</tbody></table></div> : <Empty title="No users found" description="Try another search or create an account."/>}
+    return <><Card main title="Users" sub={`${users.length} accounts`} actions={<><Button icon={RefreshCw} onClick={refresh} disabled={loading}>Refresh</Button><Button variant="primary" icon={Plus} onClick={() => M({ type: 'form' })}>Add User</Button></>}>
+            {notice && <p className="notice" role="status">{notice}</p>}{error && <ErrorMessage message={error} onRetry={refresh}/>}
+            <label className="search-field">Find user<input value={search} onChange={e => S(e.target.value)} placeholder="Enter name, username or role"/></label>
+            {loading ? <Skeleton/> : filtered.length ? <Table label="Users" heads={['Username', 'Name', 'Role', 'Branch', 'Status', 'Action']}>{filtered.map(u => <tr key={u.id}><Cell label="Username">{u.username}</Cell><Cell label="Name">{u.display_name}</Cell><Cell label="Role">{roles[u.role] || u.role}</Cell><Cell label="Branch">{branches.find(b => b.id === u.branch_id)?.name || 'All branches'}</Cell><Cell label="Status"><Status value={u.active ? 'active' : 'inactive'}/></Cell><Cell label="Action" className="action-cell"><div className="actions"><IconButton icon={Pencil} tone="edit" label={'Edit ' + u.username} onClick={() => M({ type: 'form', account: u })}/>{u.id !== currentUser.id && <IconButton icon={Trash2} tone="delete" label={'Delete ' + u.username} onClick={() => M({ type: 'delete', account: u })}/>}</div></Cell></tr>)}</Table> : <Empty title="No users found" description="Try another search or add an account."/>}
+        </Card>
         {modal?.type === 'form' && <UserForm account={modal.account} branches={branches} currentUser={currentUser} onClose={() => M(null)} onSaved={saved}/>}
         {modal?.type === 'delete' && <Modal title="Delete user" onClose={() => M(null)} busy={busy}><p>Delete <strong>{modal.account.username}</strong>? This removes their sign-in account. Accounts with linked payment or audit records must be deactivated instead.</p><footer><Button onClick={() => M(null)} disabled={busy}>Cancel</Button><Button variant="danger" onClick={remove} disabled={busy}>{busy ? 'Deleting…' : 'Delete user'}</Button></footer></Modal>}
-    </section>;
+    </>;
 }

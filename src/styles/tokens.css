@@ -1,23 +1,30 @@
 :root {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 14px; font-weight: 400; line-height: 1.5; font-synthesis: none;
-  --brand-light: #087c50; --brand-dark: #5bd8a3; --primary: var(--brand-light); --on-primary: #fff;
-  --bg: #f7f8fa; --surface: #fff; --sidebar: #fbfcfd; --soft: #f1f3f6; --hover: #f5f7f9;
-  --text: #18232e; --muted: #546373; --subtle: #657586; --border: #dce2e8; --input-border: #aab6c2;
-  --positive: #08734b; --positive-bg: #e7f5ed; --warning: #90500c; --warning-bg: #fff4df; --danger: #ae283b; --danger-bg: #fcebef;
-  --focus: #1769c4; --shadow-dialog: 0 16px 48px #15202c26;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
-  --r1: 4px; --r2: 6px; --r3: 8px; --r4: 12px; --round: 50%;
-  --sidebar-width: 244px; --header-height: 64px;
-  --duration-fast: 140ms; --duration: 220ms; --duration-slow: 360ms;
-  --ease: cubic-bezier(.22, 1, .36, 1); --ease-standard: cubic-bezier(.4, 0, .2, 1);
-  color-scheme: light;
+  font-family:'Inter Variable',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:14px;font-weight:400;line-height:20px;font-synthesis:none;
+  --brand-light:#00a63e;--brand-dark:#3fd07a;--primary:var(--brand-light);--on-primary:#fff;
+  --bg:#fff;--surface:#fff;--soft:#f1f5f9;--hover:#f8fafc;
+  --heading:#1e293b;--text:#334155;--muted:#475569;--subtle:#64748b;--border:#e2e8f0;--input-border:#cbd5e1;
+  --avatar:#e2e8f0;--icon:#cbd5e1;--icon-deep:#64748b;--mark:#000;
+  --positive:#07834f;--positive-bg:#e8f4ee;--warning:#92500a;--warning-bg:#fff4df;--danger:#c81e1e;
+  --add:#e5330b;--add-bg:#feeeea;--edit:#1d5fd0;--edit-bg:#eaf1fd;--danger-bg:#fdecec;
+  --focus:#1769c4;--shadow:0 12px 40px #0f172a26;
+  --radius:8px;--rail:80px;--panel:240px;--header:65px;
+  --duration:200ms;--ease:cubic-bezier(.4,0,.2,1);
+  color-scheme:light;
 }
 :root[data-theme='dark'] {
-  --primary: var(--brand-dark); --on-primary: #101820; --bg: #11161b; --surface: #192027; --sidebar: #161c22; --soft: #232c35; --hover: #222b33;
-  --text: #e8edf2; --muted: #abb8c5; --subtle: #9baaba; --border: #35414d; --input-border: #607181;
-  --positive: #78dca9; --positive-bg: #193b30; --warning: #f6c678; --warning-bg: #403321; --danger: #ffabb7; --danger-bg: #482831; --focus: #8dbbff; color-scheme: dark;
+  --primary:var(--brand-dark);--on-primary:#0b1712;--bg:#12161c;--surface:#171c23;--soft:#232a33;--hover:#1d232b;
+  --heading:#f1f5f9;--text:#d5dde6;--muted:#a9b5c3;--subtle:#93a1b1;--border:#2c3541;--input-border:#465362;
+  --avatar:#2c3541;--icon:#465362;--icon-deep:#a9b5c3;--mark:#fff;
+  --positive:#78dca9;--positive-bg:#18362b;--warning:#f6c678;--warning-bg:#3c3020;--danger:#ff9d9d;--danger-bg:#43252a;
+  --add:#ff9b80;--add-bg:#432a24;--edit:#9cc2ff;--edit-bg:#22324c;--focus:#8dbbff;color-scheme:dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {--primary:var(--brand-dark);--on-primary:#101820;--bg:#11161b;--surface:#192027;--sidebar:#161c22;--soft:#232c35;--hover:#222b33;--text:#e8edf2;--muted:#abb8c5;--subtle:#9baaba;--border:#35414d;--input-border:#607181;--positive:#78dca9;--positive-bg:#193b30;--warning:#f6c678;--warning-bg:#403321;--danger:#ffabb7;--danger-bg:#482831;--focus:#8dbbff;color-scheme:dark;}
+@media (prefers-color-scheme:dark) {
+  :root[data-theme='system'] {
+    --primary:var(--brand-dark);--on-primary:#0b1712;--bg:#12161c;--surface:#171c23;--soft:#232a33;--hover:#1d232b;
+    --heading:#f1f5f9;--text:#d5dde6;--muted:#a9b5c3;--subtle:#93a1b1;--border:#2c3541;--input-border:#465362;
+    --avatar:#2c3541;--icon:#465362;--icon-deep:#a9b5c3;--mark:#fff;
+    --positive:#78dca9;--positive-bg:#18362b;--warning:#f6c678;--warning-bg:#3c3020;--danger:#ff9d9d;--danger-bg:#43252a;
+    --add:#ff9b80;--add-bg:#432a24;--edit:#9cc2ff;--edit-bg:#22324c;--focus:#8dbbff;color-scheme:dark;
+  }
 }

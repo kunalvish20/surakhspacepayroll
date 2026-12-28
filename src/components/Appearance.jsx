@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
 import { Monitor, Sun, Moon, Check } from 'lucide-react';
 import { colors, getTheme, applyTheme } from '../theme.js';
-export default function Appearance() { const [theme, T] = useState(getTheme); const change = (mode, color) => { T({ mode, color }); applyTheme(mode, color); }; return <div className="settings-layout"><section className="panel settings-section"><div className="settings-copy"><h2>Theme</h2><p>Choose how your workspace appears on this device.</p></div><div className="theme-grid" role="group" aria-label="Theme">{[['system', Monitor], ['light', Sun], ['dark', Moon]].map(([m, I]) => <button key={m} className={'theme-option ' + (theme.mode === m ? 'chosen' : '')} aria-pressed={theme.mode === m} onClick={() => change(m, theme.color)}><div className={'theme-preview ' + m}><div className="preview-sidebar"/><div className="preview-content"><i /><i /><i /></div></div><span><I size={16}/>{m}{theme.mode === m && <Check size={15} className="selected-check"/>}</span></button>)}</div></section><section className="panel settings-section"><div className="settings-copy"><h2>Accent color</h2><p>Changes selected navigation, actions and links. Financial status colors stay consistent.</p></div><div className="colors" role="group" aria-label="Accent color">{colors.map(([name, c]) => <button key={c} aria-pressed={c === theme.color} className={c === theme.color ? 'chosen' : ''} onClick={() => change(theme.mode, c)}><span style={{ background: c }}>{c === theme.color && <Check size={16}/>}</span>{name}</button>)}</div></section><p className="muted">Appearance preferences are saved on this device.</p></div>; }
+import { Card } from './UI.jsx';
+
+export default function Appearance() {
+    const [theme, setTheme] = useState(getTheme);
+    const change = (mode, color) => { setTheme({ mode, color }); applyTheme(mode, color); };
+    return <Card main title="Appearance" sub="Saved on this device">
+        <div className="settings-row" role="group" aria-label="Theme">{[['light', Sun], ['dark', Moon], ['system', Monitor]].map(([m, Icon]) => <button type="button" key={m} className={theme.mode === m ? 'chosen' : ''} aria-pressed={theme.mode === m} onClick={() => change(m, theme.color)}><Icon size={18}/>{m}{theme.mode === m && <Check size={16}/>}</button>)}</div>
+        <h3 className="settings-title">Color</h3>
+        <div className="settings-row" role="group" aria-label="Color">{colors.map(([name, c]) => <button type="button" key={c} className={theme.color === c ? 'chosen' : ''} aria-pressed={theme.color === c} onClick={() => change(theme.mode, c)}><span className="swatch" style={{ background: c }}/>{name}{theme.color === c && <Check size={16}/>}</button>)}</div>
+    </Card>;
+}

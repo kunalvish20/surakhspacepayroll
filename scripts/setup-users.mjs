@@ -4,7 +4,7 @@ const {VITE_SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key}=process.env;
 if(!url||!key)throw Error('Set VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local first.');
 const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 const domain=loginDomain(process.env.VITE_LOGIN_DOMAIN);
-const {data:branch,error:be}=await db.from('branches').select('id').eq('name','Main Branch').single();if(be)throw Error('Run supabase/schema.sql first: '+be.message);
+const {data:branch,error:be}=await db.from('branches').select('id').order('active',{ascending:false}).order('created_at').limit(1).single();if(be)throw Error('Run supabase/setup.sql first: '+be.message);
 const users=[['admin','admin','Admin',process.env.ADMIN_PASSWORD],['principal','principal','Principal',process.env.PRINCIPAL_PASSWORD],['teacher','teacher','Teacher',process.env.TEACHER_PASSWORD],['student','student','Student',process.env.STUDENT_PASSWORD]];
 if(users.some(([, , ,password])=>!password))throw Error('Set all four password variables in .env.local first.');
 for(const [login,role,display_name,password] of users){
