@@ -5,19 +5,20 @@
 -- Never commit real passwords. Keep your filled copy as supabase/setup.local.sql (git-ignored).
 begin;
 
-create extension if not exists pgcrypto with schema extensions;
+-- LOGIN PASSWORDS (8+ characters). To change one later, edit it here and run this file again.
+select set_config('setup.principal', 'CHANGE_ME', true),
+       set_config('setup.teacher',   'CHANGE_ME', true),
+       set_config('setup.student',   'CHANGE_ME', true);
 
-create temporary table setup_accounts(username text, display_name text, role text, password text) on commit drop;
-insert into setup_accounts values
- ('principal', 'Principal', 'principal', 'CHANGE_ME'),
- ('teacher',   'Teacher',   'teacher',   'CHANGE_ME'),
- ('student',   'Student',   'student',   'CHANGE_ME');
-
-do $$ begin
- if exists(select 1 from setup_accounts where password='CHANGE_ME' or length(password)<8) then
-  raise exception 'Set all three account passwords (8+ characters) at the top of this file first.';
- end if;
+do $$ declare r text; begin
+ foreach r in array array['principal','teacher','student'] loop
+  if current_setting('setup.'||r)='CHANGE_ME' or length(current_setting('setup.'||r))<8 then
+   raise exception 'Set the % password (8+ characters) at the top of this file first.', r;
+  end if;
+ end loop;
 end $$;
+
+create extension if not exists pgcrypto with schema extensions;
 
 -- 1. TABLES -------------------------------------------------------------------
 -- All money is integer paise. Commission is basis points (300 = 3%).
@@ -260,7 +261,8 @@ declare
  a record; uid uuid; old_role text; first_branch uuid; mail text;
 begin
  select id into first_branch from public.branches order by active desc, created_at, id limit 1;
- for a in select * from setup_accounts loop
+ for a in select r as username, r as role, initcap(r) as display_name, current_setting('setup.'||r) as password
+  from unnest(array['principal','teacher','student']) r loop
   mail := a.username||'@'||login_domain; uid := null; old_role := null;
   select id,role into uid,old_role from public.profiles where username=a.username;
   if uid is null then
@@ -268,6 +270,10 @@ begin
   end if;
   if old_role is not null and old_role<>a.role then
    raise exception 'Account % already exists with role %. Change it by hand first.', a.username, old_role;
+  end if;
+
+  if exists(select 1 from auth.users u where lower(u.email)=mail and u.id is distinct from uid) then
+   raise exception 'Two sign-in users exist for %. Delete the unused one in Authentication > Users, then run again.', a.username;
   end if;
 
   if uid is null then
@@ -294,6 +300,10 @@ end $$;
 
 commit;
 
--- You should see principal, teacher and student below.
-select p.username,p.role,p.active,coalesce(b.name,'All branches') as branch
-from public.profiles p left join public.branches b on b.id=p.branch_id order by p.role,p.username;
+-- Tell the API about the new functions at once.
+notify pgrst, 'reload schema';
+
+-- Success: principal, teacher and student are listed below, each with login_ready = true.
+select p.username,p.role,coalesce(b.name,'All branches') as branch,
+       (p.active and u.email_confirmed_at is not null and u.encrypted_password<>'') as login_ready
+from public.profiles p join auth.users u on u.id=p.id left join public.branches b on b.id=p.branch_id order by p.role,p.username;
